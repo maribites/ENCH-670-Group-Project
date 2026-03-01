@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.19.7"
+__generated_with = "0.20.2"
 app = marimo.App(width="medium")
 
 
@@ -11,6 +11,7 @@ def _():
     import matplotlib
     import matplotlib.pyplot as plt
     import numpy as np
+
     return mo, pd, plt
 
 
@@ -18,7 +19,7 @@ def _():
 def _(mo):
     mo.md(r"""
     # Group Assignment: Good, Bad, Ugly Figures
-    #By : Mari Anderson, Elijah _____, Jamie _____
+    #By : Mari Anderson, Elijah _____, Jamie Margulies
     """)
     return
 
@@ -29,7 +30,7 @@ def _(pd, plt):
     #set inital params
     plt.rcParams['font.family'] = 'Calibri'
     #pull data
-    thermodata = pd.read_csv('ThermoPropertiesSMILES_SS.csv')
+    thermodata = pd.read_csv("ThermoPropertiesSMILES_SS.csv")
     thermodata
     bp = thermodata['boiling point (K)']
     mw = thermodata['molweight']
@@ -45,7 +46,35 @@ def _(pd, plt):
     cbar.set_label('Acentric Factor')
 
     plt.show()
+    return (thermodata,)
 
+
+@app.cell
+def _(plt, thermodata):
+    # Ugly/Bad/Wrong Figure -- Edited by Jamie Margulies and by Mari Anderson and _____
+    #set inital params
+    plt.rcParams['font.family'] = 'comic sans ms'
+    #pull data
+    #thermodata = pd.read_csv("ThermoPropertiesSMILES_SS.csv")
+    thermodata
+    # get rid of anything whith a boiling point above room temperature
+    bprtset = thermodata.loc[thermodata['boiling point (K)'] <= 298.15] 
+    bprt = bprtset['boiling point (K)']
+    ctrt = bprtset['critical temperature (K)']
+    mwrt = bprtset['molweight']
+    afrt = bprtset['acentric factor']
+
+
+    #plot nicely
+    plt.scatter(mwrt, afrt, c=ctrt, s=bprt, cmap = 'rainbow', marker ='^', alpha = 0.7, edgecolors='black', linewidth = 0.2)
+    plt.xlabel('mwrt')
+    plt.ylabel('afrt')
+    plt.title('mwrt vs afrt, ctrt, and bprt')
+
+    clbar = plt.colorbar()
+    clbar.set_label('ctrt')
+
+    plt.show()
     return
 
 
